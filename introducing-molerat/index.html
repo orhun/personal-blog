@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+      <meta http-equiv="X-UA-Compatible" content="IE=edge">
+      <meta http-equiv="content-type" content="text/html; charset=utf-8">
+      <meta property="og:type" content="website" />
+      
+      <meta property="og:url" content="https://blog.orhun.dev/introducing-molerat/"/>
+      
+      
+      <meta property="og:title" content="Eyes closed, terminal awake. - Orhun&#39;s Blog" />
+      
+      <meta property="og:image" content="https://blog.orhun.dev/poorly-drawn-rat.png" />
+      
+      <meta name="description" content="Making terminal applications more accessible to humans and agents." />
+      <meta property="og:description" content="Making terminal applications more accessible to humans and agents."/>
+      
+
+      <!-- Enable responsiveness on mobile devices-->
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+      <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+      <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+      <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+      <link rel="manifest" href="/favicon/site.webmanifest">
+
+      <script async src="https://umami.orhun.dev/script.js" data-website-id="56ca5ca7-ba9f-416e-8bee-a132c155d56b"></script>
+
+      <link rel="stylesheet" href="https://unpkg.com/applause-button/dist/applause-button.css" />
+      <script src="https://unpkg.com/applause-button/dist/applause-button.js"></script>
+
+      
+      <title>
+          Eyes closed, terminal awake. - Orhun&#39;s Blog
+      </title>
+      
+      <link rel="alternate" type="application/rss+xml" title="Orhun&#39;s Blog RSS Feed" href="https://blog.orhun.dev/rss.xml" />
+
+      
+          <link rel="stylesheet" href="https://blog.orhun.dev/site.css">
+      
+
+      
+      
+    </head>
+
+    <body class="hack dark main container">
+        
+    
+        
+                
+                    <header>
+                    <nav itemscope itemtype="http://schema.org/SiteNavigationElement" class="nav-flex">
+                        
+                            <a itemprop="url"
+                              class=""
+                              href="https://blog.orhun.dev">
+                                <span itemprop="name">Home</span>
+                            </a>
+                        
+                            <a itemprop="url"
+                              class=""
+                              href="https://blog.orhun.dev/categories">
+                                <span itemprop="name">Categories</span>
+                            </a>
+                        
+                            <a itemprop="url"
+                              class=""
+                              href="https://github.com/orhun/personal-blog">
+                                <span itemprop="name">Source</span>
+                            </a>
+                        
+                            <a itemprop="url"
+                              class=""
+                              href="https://github.com/orhun">
+                                <span itemprop="name">GitHub</span>
+                            </a>
+                        
+                            <a itemprop="url"
+                              class=""
+                              href="https://blog.orhun.dev/rss.xml">
+                                <span itemprop="name">RSS</span>
+                            </a>
+                        
+                            <a itemprop="url"
+                              class=""
+                              href="https://orhun.dev">
+                                <span itemprop="name">About</span>
+                            </a>
+                        
+                        <div class="search-container">
+                            <input type="text" id="search" placeholder="Search...">
+                            <div class="search-results">
+                                <div class="search-results__items"></div>
+                            </div>
+                        </div>
+                    </nav>
+                    </header>
+                
+            
+    
+
+<article itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+        <h1 itemprop="headline">Eyes closed, terminal awake.</h1>
+        <span class="muted">
+    <svg style="margin-bottom:-3px" class="i-clock" viewBox="0 0 32 32"
+         width="16" height="16" fill="none" stroke="currentcolor"
+         stroke-linecap="round" stroke-linejoin="round" stroke-width="6.25%">
+        <circle cx="16" cy="16" r="14"/>
+        <path d="M16 8 L16 16 20 20"/>
+    </svg>
+    <span>9 minute read</span>
+    <svg style="margin-bottom: -3px" class="i-edit" viewBox="0 0 32 32"
+         width="16" height="16" fill="none" stroke="currentcolor"
+         stroke-linecap="round" stroke-linejoin="round" stroke-width="6.25%">
+        <path d="M30 7 L25 2 5 22 3 29 10 27 Z M21 6 L26 11 Z M5 22 L10 27 Z"/>
+    </svg>
+
+    Published: 2026-12-09
+</span>
+    </header>
+    <div itemprop="articleBody">
+      <p>Making terminal applications more accessible to humans and agents.</p>
+<span id="continue-reading"></span><img class="glowing-border" src="/introducing-molerat/terminal-awake.png" width="80%"/>
+<p>Recently I've covered how to debug Rust programs in big 2026<a href="https://blog.jetbrains.com/rust/2026/11/10/debugging-rust/" target="_blank" rel="noopener noreferrer">*</a>.<br />
+Some of the immediate responses were in the lines of:</p>
+<p><q>"<i>You don't debug, Claude does it</i> 😂"</q></p>
+<p>That's fair, but doing so would take away the visual experience of debugging. I still find it useful to watch the program's state change as I step through it.</p>
+<p>Luckily, it's possible to combine both approaches now: let the agent operate the debugger, while you watch it in real-time:</p>
+<video controls muted width="100%">
+  <source src="/introducing-molerat/rustrover-mcp-debugger.mp4" type="video/mp4">
+</video>
+<center><sup>
+RustRover's MCP-powered debugger running automagically
+</sup></center>
+<p><q>So you just say "debug this" and it controls the debugger for you? That's pretty neat!</q></p>
+<p>Yep, but you know what would be even cooler? <g>Doing the same thing in the terminal</g>.</p>
+<p>And no, I'm not talking about asking the agent to debug things and just give us an output.<br />
+I want the agent to operate the TUI (such as <a href="https://github.com/godzie44/BugStalker" target="_blank" rel="noopener noreferrer">BugStalker</a>) and let us watch it real-time.</p>
+<p>That's the challenge we're taking on.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); align-items: center; gap: 1rem; width: 100%; margin: 1.5rem 0;">
+  <div style="min-width: 0; padding: 0.75rem 1rem; border: 1px solid currentColor; border-radius: 8px; color: #fff;">
+    <p>The agents can use <span style="color: #e9d5ff; text-shadow: 0 0 5px #c084fc, 0 0 12px #a855f7;">CLIs</span> really well.</p>
+    <p>But the output is usually <i>not visible</i>.</p>
+    <p><span style="color: #e9d5ff; text-shadow: 0 0 5px #c084fc, 0 0 12px #a855f7;">TUIs</span> are more visually friendly than CLIs.</p>
+    <p>But the agents <i>can't use</i> them effectively.</p>
+  </div>
+  <div role="img" aria-label="A human watches and can intervene while an agent operates the TUI in a shared live session, with handoff between them." style="min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; text-align: center;">
+    <div style="grid-column: 1 / -1; font-weight: bold;">shared live session</div>
+    <div style="grid-column: 1 / -1; line-height: 1;">↙　↘</div>
+    <div style="min-width: 0; padding: 0.5rem; border: 1px solid currentColor; border-radius: 8px;">human watches<br>&amp; intervenes</div>
+    <div style="min-width: 0; padding: 0.5rem; border: 1px solid currentColor; border-radius: 8px;">agent operates<br>the TUI</div>
+    <div style="grid-column: 1 / -1;">↖ <strong>handoff</strong> ↗</div>
+  </div>
+</div>
+<p>Let's start experimenting to achieve this!</p>
+<img src="/introducing-molerat/lethimcook.gif" style="width: 25%"/>
+<hr />
+<h2 id="making-the-terminal-cells-input-visible-to-the-agent"><strong>Making the terminal cells &amp; input visible to the agent</strong></h2>
+<p>The terminal consists of a grid of cells like this:</p>
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;">╔═══╦═══╦═══╦═══╦═══╦═══╦═══╗
+║ r ║ a ║ t ║ a ║ t ║ u ║ i ║
+╠═══╬═══╬═══╬═══╬═══╬═══╬═══╣
+║ i ║ s ║   ║ a ║ w ║ s ║ m ║
+╚═══╩═══╩═══╩═══╩═══╩═══╩═══╝</code></pre>
+<p>Each one contains a character and some attributes, such as color and style.</p>
+<p><q>How about we give all those cells to the agent and let it figure out what to do?</q></p>
+<p>Yessir. In simpler words, we'll give the "screenshot" of the whole terminal to the agent.</p>
+<blockquote>
+<p>I maintain the <a href="https://github.com/orhun/ratty" target="_blank" rel="noopener noreferrer">Ratty</a> project, which is an experimental terminal emulator that will be our playground. 🧀</p>
+</blockquote>
+<p>So I went ahead and implemented the MCP-powered <a href="https://github.com/orhun/ratty#agent-control" target="_blank" rel="noopener noreferrer">agent control feature</a> to Ratty.<br />
+As of today, it provides these three crucial functions to the agents:</p>
+<ul>
+<li><code>observe</code>: read visible terminal content, styles, cursor and input modes</li>
+<li><code>type_text</code>/<code>press</code>: send text and key presses</li>
+<li><code>set_shape</code>: choose a shape for the terminal</li>
+</ul>
+<video controls muted width="100%">
+  <source src="/introducing-molerat/ratty-mcp-demo.mp4" type="video/mp4">
+</video>
+<center><sup>
+The agent is able to read the terminal content real-time and type in commands while we are watching.
+</sup></center>
+<p><q>So, success?</q></p>
+<p>Unfortunately no. There is a big problem...</p>
+<ol>
+<li>Terminal cells show the UI's "appearance", but not its "meaning".</li>
+<li>They don't tell an agent what is going on or what actions are available.</li>
+<li>So the agent has to <i>guess</i>.</li>
+</ol>
+<p>As for a simple example, consider this TUI:</p>
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;">┌──────── Ratatui recipe ───────┐
+│ > Chop the vegetables         │
+│   Add the Ratatui             │
+│   Cook until render           │
+└───────────────────────────────┘</code></pre>
+<p>Agent be like: <i>"I see three tasks. Is <code>&gt;</code> a selection, a cursor or a tiny spaceship?"</i></p>
+<p>So, we need a better approach.</p>
+<hr />
+<h2 id="adding-semantic-information-to-the-terminal"><strong>Adding semantic information to the terminal</strong></h2>
+<p>Basically, we need to understand the terminal without "seeing it".<br />
+This is actually the same problem that <g>screen-reader users</g> face!</p>
+<p><q>How do we solve this accessibility problem in the terminal nowadays? Maybe that could give us a direction.</q></p>
+<p>Uh... that's a bit complicated. See this <a href="https://github.com/ratatui/ratatui/discussions/2190" target="_blank" rel="noopener noreferrer">Ratatui discussion about accessibility</a>, which points to the same gap in TUIs: the terminal exposes a grid of cells, but not a tree describing the controls, roles or their state.</p>
+<p>But the same discussion gives us a hint: <a href="https://github.com/AccessKit/accesskit" target="_blank" rel="noopener noreferrer"><code>AccessKit</code></a>! 🧰<br />
+A library for building accessible applications which provides a "semantic tree".<br />
+A semantic tree looks like this in principle:</p>
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;">Name                  Role       Children
+▾ Recipe               window     1
+  ▾ Steps              list       3
+    Chop veg           list item  0
+    Add Ratatui        list item  0
+    Cook               list item  0</code></pre>
+<p><q>How about we integrate AccessKit into Ratatui so that TUI applications can expose their semantic tree to the agent?</q></p>
+<p>Good thinking, however there is an architectural limitation: Ratatui is an <a href="https://ratatui.rs/concepts/rendering/#what-is-immediate-mode-rendering" target="_blank" rel="noopener noreferrer">immediate mode</a> library, which means the widget tree is not preserved in the terminal cells:</p>
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;"> application state
+        │
+        ▼
+ render widgets
+        ├ ─ ─ ─ ─► <i>widget semantics are lost here</i>
+        ▼
+  Buffer<Cell>
+        │
+        ▼
+     terminal</code></pre>
+<p>So it makes sense to introduce a <strong>new</strong> semantic layer for Ratatui!</p>
+<hr />
+<h2 id="introducing-molerat"><strong>Introducing <span style="color: #E8AAA4;">molerat</span></strong></h2>
+<img src="https://raw.githubusercontent.com/orhun/molerat/refs/heads/main/assets/molerat-logo.png" style="width: 20%"/>
+<p><a href="https://github.com/orhun/molerat" target="_blank" rel="noopener noreferrer"><strong>molerat</strong></a> is a semantic layer for Rust UI applications, built on AccessKit.</p>
+<ul>
+<li>It provides a semantic tree to <strong>screen readers</strong> (via <a href="https://github.com/orhun/molerat#screen-readers" target="_blank" rel="noopener noreferrer">AT-SPI</a>) and <strong>agents</strong> (via <a href="https://github.com/orhun/molerat#agents" target="_blank" rel="noopener noreferrer">MCP</a>).</li>
+<li>It maps the common UI widgets to semantic roles, states and actions.</li>
+<li>It is not tied to Ratatui, though Ratatui is used by the examples.</li>
+</ul>
+<p>Here is the demo:</p>
+<video controls muted width="100%">
+  <source src="/introducing-molerat/molerat-demo-with-intro.mp4" type="video/mp4">
+</video>
+<center><sup>
+Molerat exposes the TUI's semantic tree to a screen reader and an agent at the same time!
+</sup></center>
+<p>And here is how the screen reader sees the TUI:</p>
+<img src="/introducing-molerat/accerciser.png" style="width: 55%"/>
+<p><q>It's great that visually impaired people can now use TUIs!</q></p>
+<p>Yup, and the agents can now operate TUIs as well! Here are some examples:</p>
+<video controls muted width="100%">
+  <source src="/introducing-molerat/molerat-knife.mp4" type="video/mp4">
+</video>
+<center>
+<a href="https://github.com/bl4ckr0ss3/knife" target="_blank" rel="noopener noreferrer">knife</a> (a reverse-engineering TUI) <strong>solving a crackme challenge</strong>.
+</center>
+<br>
+<video controls muted width="100%">
+  <source src="/introducing-molerat/molerat-bugstalker.mp4" type="video/mp4">
+</video>
+<center>
+<a href="https://github.com/godzie44/BugStalker" target="_blank" rel="noopener noreferrer">BugStalker</a> (a Rust debugger) <strong>debugging an application</strong>.
+</center>
+<p>And with that, we have reproduced the same debugging workflow described in the <a href="https://blog.jetbrains.com/rust/2026/11/10/debugging-rust/" target="_blank" rel="noopener noreferrer">original blog post</a>, but this time in the terminal!</p>
+<p><q>Is molerat limited to the terminal applications?</q></p>
+<p>Not at all! It is just an additional communication layer for agents and screen readers.<br />
+This is what the architecture diagram looks like if we use it with Ratatui, for example:</p>
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;">                  application state
+                         │
+            ┌────────────┴────────────┐
+            │                         │
+            ▼                         ▼
+     Ratatui renderer          <span style="color: #E8AAA4;">Molerat publisher</span>
+            │                         │
+            ▼                         ▼
+      terminal cells            AccessKit tree
+            │                         │
+            ▼                  ┌──────┴──────┐
+          human                ▼             ▼
+                            AT-SPI           MCP
+                               │              │
+                               ▼              ▼
+                         screen reader      agent</code></pre>
+<p>As you can see, it's just a new layer which <em>publishes</em> the semantic tree, so it can be integrated with any type of application, not just TUIs!</p>
+<p><q>How do we integrate molerat then?</q></p>
+<p>The most crucial part is to describe your UI's semantic tree:</p>
+<pre class="giallo" style="color: #A9B2C3; background-color: #21252B;" ><code data-lang="rust"><span class="giallo-l"><span style="color: #5F6672;font-style: italic;">// for agents</span></span>
+<span class="giallo-l"><span style="color: #61AFEF;">let mut</span><span style="color: #C6CCD7;"> molerat</span><span style="color: #E06C75;"> =</span><span style="color: #E5C07B;"> Molerat</span><span style="color: #E06C75;">::</span><span>&lt;</span><span style="color: #E5C07B;">Message</span><span>&gt;</span><span style="color: #E06C75;">::</span><span style="color: #B57EDC;">new_mcp</span><span>(&quot;</span><span style="color: #98C379;">Rat</span><span>&quot;)</span><span style="color: #E06C75;">?</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #5F6672;font-style: italic;">// for screen readers</span></span>
+<span class="giallo-l"><span style="color: #61AFEF;">let mut</span><span style="color: #C6CCD7;"> molerat</span><span style="color: #E06C75;"> =</span><span style="color: #E5C07B;"> Molerat</span><span style="color: #E06C75;">::</span><span>&lt;</span><span style="color: #E5C07B;">Message</span><span>&gt;</span><span style="color: #E06C75;">::</span><span style="color: #B57EDC;">new_atspi</span><span>(&quot;</span><span style="color: #98C379;">Rat</span><span>&quot;);</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #5F6672;font-style: italic;">// publish the semantic tree</span></span>
+<span class="giallo-l"><span style="color: #C6CCD7;">molerat</span><span style="color: #E06C75;">.</span><span style="color: #B57EDC;">publish</span><span>(</span><span style="color: #E06C75;">|</span><span style="color: #C6CCD7;">ui</span><span style="color: #E06C75;">|</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #C6CCD7;">    ui</span><span style="color: #E06C75;">.</span><span style="color: #B57EDC;">list_box</span><span>(&quot;</span><span style="color: #98C379;">steps</span><span>&quot;, &quot;</span><span style="color: #98C379;">Ratatouille steps</span><span>&quot;,</span><span style="color: #E06C75;"> |</span><span style="color: #C6CCD7;">ui</span><span style="color: #E06C75;">|</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #C6CCD7;">        ui</span><span style="color: #E06C75;">.</span><span style="color: #B57EDC;">list_box_option</span><span>(&quot;</span><span style="color: #98C379;">chop</span><span>&quot;, &quot;</span><span style="color: #98C379;">Chop vegetables</span><span>&quot;)</span><span style="color: #E06C75;">.</span><span style="color: #B57EDC;">selected</span><span>(</span><span style="color: #56B6C2;">true</span><span>);</span></span>
+<span class="giallo-l"><span style="color: #C6CCD7;">        ui</span><span style="color: #E06C75;">.</span><span style="color: #B57EDC;">list_box_option</span><span>(&quot;</span><span style="color: #98C379;">cook</span><span>&quot;, &quot;</span><span style="color: #98C379;">Cook until render</span><span>&quot;);</span></span>
+<span class="giallo-l"><span>    });</span></span>
+<span class="giallo-l"><span style="color: #C6CCD7;">    ui</span><span style="color: #E06C75;">.</span><span style="color: #B57EDC;">paragraph</span><span>(&quot;</span><span style="color: #98C379;">instructions</span><span>&quot;, &quot;</span><span style="color: #98C379;">Chop the vegetables.</span><span>&quot;);</span></span>
+<span class="giallo-l"><span style="color: #C6CCD7;">    ui</span><span style="color: #E06C75;">.</span><span style="color: #B57EDC;">progress</span><span>(&quot;</span><span style="color: #98C379;">progress</span><span>&quot;, &quot;</span><span style="color: #98C379;">Cooking progress</span><span>&quot;,</span><span style="color: #56B6C2;"> 1</span><span>.</span><span style="color: #56B6C2;">0</span><span>,</span><span style="color: #56B6C2;"> 0</span><span>.</span><span style="color: #56B6C2;">0</span><span>,</span><span style="color: #56B6C2;"> 3</span><span>.</span><span style="color: #56B6C2;">0</span><span>);</span></span>
+<span class="giallo-l"><span>});</span></span></code></pre>
+<p>Here is how some Ratatui widgets translate into molerat semantic components:</p>
+<table><thead><tr><th><strong>Ratatui</strong></th><th><strong><span style="color: #E8AAA4;">molerat</span></strong></th></tr></thead><tbody>
+<tr><td><a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.List.html" target="_blank" rel="noopener noreferrer">List</a></td><td><a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list_box" target="_blank" rel="noopener noreferrer"><code>list_box</code></a> and <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list_box_option" target="_blank" rel="noopener noreferrer"><code>list_box_option</code></a></td></tr>
+<tr><td><a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.Paragraph.html" target="_blank" rel="noopener noreferrer">Paragraph</a></td><td><a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.paragraph" target="_blank" rel="noopener noreferrer"><code>paragraph</code></a></td></tr>
+<tr><td><a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.Gauge.html" target="_blank" rel="noopener noreferrer">Gauge</a></td><td><a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.progress" target="_blank" rel="noopener noreferrer"><code>progress</code></a></td></tr>
+<tr><td><a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.Table.html" target="_blank" rel="noopener noreferrer">Table</a></td><td><a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.table" target="_blank" rel="noopener noreferrer"><code>table</code></a>, <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.row" target="_blank" rel="noopener noreferrer"><code>row</code></a>, and <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.cell" target="_blank" rel="noopener noreferrer"><code>cell</code></a></td></tr>
+<tr><td><a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.Block.html" target="_blank" rel="noopener noreferrer">Block</a></td><td><a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.group" target="_blank" rel="noopener noreferrer"><code>group</code></a></td></tr>
+<tr><td>Custom widgets (e.g. <a href="https://docs.rs/ratatui/latest/ratatui/widgets/canvas/struct.Canvas.html" target="_blank" rel="noopener noreferrer">Canvas</a> or <a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.Chart.html" target="_blank" rel="noopener noreferrer">Chart</a>)</td><td>Describe meaningful content with <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.group" target="_blank" rel="noopener noreferrer"><code>group</code></a>, <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.text" target="_blank" rel="noopener noreferrer"><code>text</code></a> or <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list" target="_blank" rel="noopener noreferrer"><code>list</code></a> &amp; expose available actions with <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.button" target="_blank" rel="noopener noreferrer"><code>button</code></a></td></tr>
+</tbody></table>
+<p><q>So that's for the visual part. How about the agent or screen reader actions?</q></p>
+<p>Good question! The actions are described in the semantic tree as well. For example, a button can be described like this:</p>
+<pre class="giallo" style="color: #A9B2C3; background-color: #21252B;" ><code data-lang="rust"><span class="giallo-l"><span style="color: #C6CCD7;">ui</span><span style="color: #E06C75;">.</span><span style="color: #B57EDC;">button</span><span>(&quot;</span><span style="color: #98C379;">save</span><span>&quot;, &quot;</span><span style="color: #98C379;">Save</span><span>&quot;)</span></span>
+<span class="giallo-l"><span style="color: #E06C75;">    .</span><span style="color: #B57EDC;">on_click</span><span>(</span><span style="color: #E06C75;">||</span><span style="color: #61AFEF;"> Message</span><span style="color: #E06C75;">::</span><span style="color: #E5C07B;">Save</span><span>);</span></span></code></pre>
+<p>And then they need to be handled in the application code:</p>
+<pre class="giallo" style="color: #A9B2C3; background-color: #21252B;" ><code data-lang="rust"><span class="giallo-l"><span style="color: #E06C75;">for</span><span style="color: #C6CCD7;"> message</span><span style="color: #E06C75;"> in</span><span style="color: #C6CCD7;"> molerat</span><span style="color: #E06C75;">.</span><span style="color: #B57EDC;">messages</span><span>() {</span></span>
+<span class="giallo-l"><span style="color: #E06C75;">    match</span><span style="color: #C6CCD7;"> message</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #E5C07B;">        Message</span><span style="color: #E06C75;">::</span><span style="color: #E5C07B;">Save</span><span style="color: #E06C75;"> =&gt;</span><span> {</span><span style="color: #5F6672;font-style: italic;"> /* update app state */</span><span> }</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>Eventually, this creates a feedback loop:</p>
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;"> observe ─&gt; choose action ─&gt; app updates ─&gt; republish
+    ▲                                            │
+    └────────────────────────────────────────────┘</code></pre>
+<p>And that's it!</p>
+<p>The agent/screen reader can now operate the TUI, while the human watches/hears it in real-time.</p>
+<hr />
+<h2 id="closing"><strong>Closing</strong></h2>
+<p>This is still a new area, and there's plenty to explore!</p>
+<p>Glad that rats are leading the way.</p>
+<div style="display: flex; align-items: center; gap: 0.75rem;">
+  <img src="https://raw.githubusercontent.com/orhun/molerat/refs/heads/main/assets/molerat-logo.png" style="width: 10%; "/>
+  <a href="https://github.com/orhun/molerat" target="_blank" rel="noopener noreferrer" style="color: #E8AAA4;"><b>molerat</b> on GitHub</a>
+</div>
+
+    </div>
+
+    
+        <footer>
+            <hr>
+            <p>
+                
+                    Published by Orhun Parmaksız
+                
+                
+                    
+                    in <a href="https://blog.orhun.dev/categories/projects/">Projects</a>
+                
+                
+            </p>
+            
+            
+            <div style="display: flex; justify-content: space-between; align-items: center">
+              <div>
+                <iframe
+                  src="https://github.com/sponsors/orhun/button"
+                  title="Sponsor @orhun"
+                  height="35"
+                  width="116"
+                  style="border: 0"
+                ></iframe>
+                <a href="https://www.buymeacoffee.com/orhun" target="_blank"
+                  ><img
+                    src="https://cdn.buymeacoffee.com/buttons/v2/default-white.png"
+                    alt="Buy Me A Coffee"
+                    style="height: 40px !important; width: 150px !important"
+                /></a>
+              </div>
+              <div>
+                <applause-button
+                  style="width: 50px; height: 50px"
+                  url="https://blog.orhun.dev/introducing-molerat/"
+                  color="white"
+                  multiclap="true"
+                />
+              </div>
+              <div>
+                <div style="width: auto; height: 39px">
+                  <p style="margin: 0; color: #fff; font-style: italic">✨ Sponsored by:</p>
+                </div>
+                <a href="https://terminaltrove.com/" target="_blank"
+                  ><img
+                    src="/sponsors/terminal_trove.png"
+                    alt="Terminal Trove"
+                    style="height: 40px; width: auto"
+                /></a>
+                <a href="https://www.recall.ai/" target="_blank"
+                  ><img
+                    src="/sponsors/recall.jpg"
+                    alt="Recall"
+                    style="height: 40px; width: auto"
+                /></a>
+                <a href="https://encore.dev/" target="_blank"
+                  ><img
+                    src="/sponsors/encore.svg"
+                    alt="Encore"
+                    style="height: 34px; width: auto"
+                /></a>
+                <a href="https://opensource.sap.com/" target="_blank"
+                  ><img
+                    src="/sponsors/sap.png"
+                    alt="SAP"
+                    style="height: 40px; width: auto"
+                /></a>
+              </div>
+            </div>
+            <script src="https://utteranc.es/client.js"
+                    repo="orhun/personal-blog"
+                    issue-term="url"
+                    label="comments"
+                    theme="github-dark"
+                    crossorigin="anonymous"
+                    async>
+            </script>
+        </footer>
+    
+</article>
+
+
+    </body>
+
+    <script type="text/javascript" src="https://blog.orhun.dev/elasticlunr.min.js"></script>
+    <script type="text/javascript" src="https://blog.orhun.dev/js/search.js"></script>
+
+</html>
