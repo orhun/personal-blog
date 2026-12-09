@@ -12,7 +12,7 @@ Making terminal applications more accessible to humans and agents.
 
 <img class="glowing-border" src="/introducing-molerat/terminal-awake.png" width="80%"/>
 
-Recently I've covered how to debug Rust programs in big 2026[\*](https://blog.jetbrains.com/rust/2026/11/10/debugging-rust/).  
+Recently I've covered how to debug Rust programs in big 2026<a href="https://blog.jetbrains.com/rust/2026/11/10/debugging-rust/" target="_blank" rel="noopener noreferrer">*</a>.  
 Some of the immediate responses were in the lines of:
 
 <q>"<i>You don't debug, Claude does it</i> 😂"</q>
@@ -34,7 +34,7 @@ RustRover's MCP-powered debugger running automagically
 Yep, but you know what would be even cooler? <g>Doing the same thing in the terminal</g>.
 
 And no, I'm not talking about asking the agent to debug things and just give us an output.  
-I want the agent to operate the TUI (such as [BugStalker](https://github.com/godzie44/BugStalker)) and let us watch it real-time.
+I want the agent to operate the TUI (such as <a href="https://github.com/godzie44/BugStalker" target="_blank" rel="noopener noreferrer">BugStalker</a>) and let us watch it real-time.
 
 That's the challenge we're taking on.
 
@@ -79,9 +79,9 @@ Each one contains a character and some attributes, such as color and style.
 
 Yessir. In simpler words, we'll give the "screenshot" of the whole terminal to the agent.
 
-> I maintain the [Ratty](https://github.com/orhun/ratty) project, which is an experimental terminal emulator that will be our playground. 🧀
+> I maintain the <a href="https://github.com/orhun/ratty" target="_blank" rel="noopener noreferrer">Ratty</a> project, which is an experimental terminal emulator that will be our playground. 🧀
 
-So I went ahead and implemented the MCP-powered [agent control feature](https://github.com/orhun/ratty#agent-control) to Ratty.  
+So I went ahead and implemented the MCP-powered <a href="https://github.com/orhun/ratty#agent-control" target="_blank" rel="noopener noreferrer">agent control feature</a> to Ratty.  
 As of today, it provides these three crucial functions to the agents:
 
 - `observe`: read visible terminal content, styles, cursor and input modes
@@ -126,9 +126,9 @@ This is actually the same problem that <g>screen-reader users</g> face!
 
 <q>How do we solve this accessibility problem in the terminal nowadays? Maybe that could give us a direction.</q>
 
-Uh... that's a bit complicated. See this [Ratatui discussion about accessibility](https://github.com/ratatui/ratatui/discussions/2190), which points to the same gap in TUIs: the terminal exposes a grid of cells, but not a tree describing the controls, roles or their state.
+Uh... that's a bit complicated. See this <a href="https://github.com/ratatui/ratatui/discussions/2190" target="_blank" rel="noopener noreferrer">Ratatui discussion about accessibility</a>, which points to the same gap in TUIs: the terminal exposes a grid of cells, but not a tree describing the controls, roles or their state.
 
-But the same discussion gives us a hint: [`AccessKit`](https://github.com/AccessKit/accesskit)! 🧰  
+But the same discussion gives us a hint: <a href="https://github.com/AccessKit/accesskit" target="_blank" rel="noopener noreferrer"><code>AccessKit</code></a>! 🧰  
 A library for building accessible applications which provides a "semantic tree".  
 A semantic tree looks like this in principle:
 
@@ -142,7 +142,7 @@ A semantic tree looks like this in principle:
 
 <q>How about we integrate AccessKit into Ratatui so that TUI applications can expose their semantic tree to the agent?</q>
 
-Good thinking, however there is an architectural limitation: Ratatui is an [immediate mode](https://ratatui.rs/concepts/rendering/#what-is-immediate-mode-rendering) library, which means the widget tree is not preserved in the terminal cells:
+Good thinking, however there is an architectural limitation: Ratatui is an <a href="https://ratatui.rs/concepts/rendering/#what-is-immediate-mode-rendering" target="_blank" rel="noopener noreferrer">immediate mode</a> library, which means the widget tree is not preserved in the terminal cells:
 
 <pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
 <code style="display: block; margin: 0;"> application state
@@ -164,9 +164,9 @@ So it makes sense to introduce a **new** semantic layer for Ratatui!
 
 <img src="https://raw.githubusercontent.com/orhun/molerat/refs/heads/main/assets/molerat-logo.png" style="width: 20%"/>
 
-[**molerat**](https://github.com/orhun/molerat) is a semantic layer for Rust UI applications, built on AccessKit.
+<a href="https://github.com/orhun/molerat" target="_blank" rel="noopener noreferrer"><strong>molerat</strong></a> is a semantic layer for Rust UI applications, built on AccessKit.
 
-- It provides a semantic tree to **screen readers** (via [AT-SPI](https://github.com/orhun/molerat#screen-readers)) and **agents** (via [MCP](https://github.com/orhun/molerat#agents)).
+- It provides a semantic tree to **screen readers** (via <a href="https://github.com/orhun/molerat#screen-readers" target="_blank" rel="noopener noreferrer">AT-SPI</a>) and **agents** (via <a href="https://github.com/orhun/molerat#agents" target="_blank" rel="noopener noreferrer">MCP</a>).
 - It maps the common UI widgets to semantic roles, states and actions.
 - It is not tied to Ratatui, though Ratatui is used by the examples.
 
@@ -193,7 +193,7 @@ Yup, and the agents can now operate TUIs as well! Here are some examples:
 </video>
 
 <center>
-<a href="https://github.com/bl4ckr0ss3/knife">knife</a> (a reverse-engineering TUI) <strong>solving a crackme challenge</strong>.
+<a href="https://github.com/bl4ckr0ss3/knife" target="_blank" rel="noopener noreferrer">knife</a> (a reverse-engineering TUI) <strong>solving a crackme challenge</strong>.
 </center>
 
 <br>
@@ -203,10 +203,10 @@ Yup, and the agents can now operate TUIs as well! Here are some examples:
 </video>
 
 <center>
-<a href="https://github.com/godzie44/BugStalker">BugStalker</a> (a Rust debugger) <strong>debugging an application</strong>.
+<a href="https://github.com/godzie44/BugStalker" target="_blank" rel="noopener noreferrer">BugStalker</a> (a Rust debugger) <strong>debugging an application</strong>.
 </center>
 
-And with that, we have reproduced the same debugging workflow described in the [original blog post](https://blog.jetbrains.com/rust/2026/11/10/debugging-rust/), but this time in the terminal!
+And with that, we have reproduced the same debugging workflow described in the <a href="https://blog.jetbrains.com/rust/2026/11/10/debugging-rust/" target="_blank" rel="noopener noreferrer">original blog post</a>, but this time in the terminal!
 
 <q>Is molerat limited to the terminal applications?</q>
 
@@ -259,12 +259,12 @@ Here is how some Ratatui widgets translate into molerat semantic components:
 
 | **Ratatui**                                                                                                                                                                           | **<span style="color: #E8AAA4;">molerat</span>**                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [List](https://docs.rs/ratatui/latest/ratatui/widgets/struct.List.html)                                                                                                               | [`list_box`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list_box) and [`list_box_option`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list_box_option)                                                                                                                                                                                                  |
-| [Paragraph](https://docs.rs/ratatui/latest/ratatui/widgets/struct.Paragraph.html)                                                                                                     | [`paragraph`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.paragraph)                                                                                                                                                                                                                                                                                                      |
-| [Gauge](https://docs.rs/ratatui/latest/ratatui/widgets/struct.Gauge.html)                                                                                                             | [`progress`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.progress)                                                                                                                                                                                                                                                                                                        |
-| [Table](https://docs.rs/ratatui/latest/ratatui/widgets/struct.Table.html)                                                                                                             | [`table`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.table), [`row`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.row), and [`cell`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.cell)                                                                                                                                                  |
-| [Block](https://docs.rs/ratatui/latest/ratatui/widgets/struct.Block.html)                                                                                                             | [`group`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.group)                                                                                                                                                                                                                                                                                                              |
-| Custom widgets (e.g. [Canvas](https://docs.rs/ratatui/latest/ratatui/widgets/canvas/struct.Canvas.html) or [Chart](https://docs.rs/ratatui/latest/ratatui/widgets/struct.Chart.html)) | Describe meaningful content with [`group`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.group), [`text`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.text) or [`list`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list) & expose available actions with [`button`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.button) |
+| <a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.List.html" target="_blank" rel="noopener noreferrer">List</a>                                                                                                               | <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list_box" target="_blank" rel="noopener noreferrer"><code>list_box</code></a> and <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list_box_option" target="_blank" rel="noopener noreferrer"><code>list_box_option</code></a>                                                                                                                                                                                                  |
+| <a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.Paragraph.html" target="_blank" rel="noopener noreferrer">Paragraph</a>                                                                                                     | <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.paragraph" target="_blank" rel="noopener noreferrer"><code>paragraph</code></a>                                                                                                                                                                                                                                                                                                      |
+| <a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.Gauge.html" target="_blank" rel="noopener noreferrer">Gauge</a>                                                                                                             | <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.progress" target="_blank" rel="noopener noreferrer"><code>progress</code></a>                                                                                                                                                                                                                                                                                                        |
+| <a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.Table.html" target="_blank" rel="noopener noreferrer">Table</a>                                                                                                             | <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.table" target="_blank" rel="noopener noreferrer"><code>table</code></a>, <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.row" target="_blank" rel="noopener noreferrer"><code>row</code></a>, and <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.cell" target="_blank" rel="noopener noreferrer"><code>cell</code></a>                                                                                                                                                  |
+| <a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.Block.html" target="_blank" rel="noopener noreferrer">Block</a>                                                                                                             | <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.group" target="_blank" rel="noopener noreferrer"><code>group</code></a>                                                                                                                                                                                                                                                                                                              |
+| Custom widgets (e.g. <a href="https://docs.rs/ratatui/latest/ratatui/widgets/canvas/struct.Canvas.html" target="_blank" rel="noopener noreferrer">Canvas</a> or <a href="https://docs.rs/ratatui/latest/ratatui/widgets/struct.Chart.html" target="_blank" rel="noopener noreferrer">Chart</a>) | Describe meaningful content with <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.group" target="_blank" rel="noopener noreferrer"><code>group</code></a>, <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.text" target="_blank" rel="noopener noreferrer"><code>text</code></a> or <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list" target="_blank" rel="noopener noreferrer"><code>list</code></a> & expose available actions with <a href="https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.button" target="_blank" rel="noopener noreferrer"><code>button</code></a> |
 
 <q>So that's for the visual part. How about the agent or screen reader actions?</q>
 
