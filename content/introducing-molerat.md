@@ -10,7 +10,7 @@ Making terminal applications more accessible to humans and agents.
 
 <!-- more -->
 
-<img class="glowing-border" src="/terminal-awake.png" width="80%"/>
+<img class="glowing-border" src="/introducing-molerat/terminal-awake.png" width="80%"/>
 
 Recently I've covered how to debug Rust programs in big 2026[\*](https://blog.jetbrains.com/rust/2026/11/10/debugging-rust/).  
 Some of the immediate responses were in the lines of:
@@ -22,7 +22,7 @@ That's fair, but doing so would take away the visual experience of debugging. I 
 Luckily, it's possible to combine both approaches now: let the agent operate the debugger, while you watch it in real-time:
 
 <video controls muted width="100%">
-  <source src="/rustrover-mcp-debugger.mp4" type="video/mp4">
+  <source src="/introducing-molerat/rustrover-mcp-debugger.mp4" type="video/mp4">
 </video>
 
 <center><sup>
@@ -58,7 +58,7 @@ That's the challenge we're taking on.
 
 Let's start experimenting to achieve this!
 
-<img src="/lethimcook.gif" style="width: 25%"/>
+<img src="/introducing-molerat/lethimcook.gif" style="width: 25%"/>
 
 ---
 
@@ -89,7 +89,7 @@ As of today, it provides these three crucial functions to the agents:
 - `set_shape`: choose a shape for the terminal
 
 <video controls muted width="100%">
-  <source src="/ratty-mcp-demo.mp4" type="video/mp4">
+  <source src="/introducing-molerat/ratty-mcp-demo.mp4" type="video/mp4">
 </video>
 
 <center><sup>
@@ -173,7 +173,7 @@ So it makes sense to introduce a **new** semantic layer for Ratatui!
 Here is the demo:
 
 <video controls muted width="100%">
-  <source src="/molerat-demo.mp4" type="video/mp4">
+  <source src="/introducing-molerat/molerat-demo.mp4" type="video/mp4">
 </video>
 
 <center><sup>
@@ -182,14 +182,14 @@ Molerat exposes the TUI's semantic tree to a screen reader and an agent at the s
 
 And here is how the screen reader sees the TUI:
 
-<img src="/accerciser.png" style="width: 55%"/>
+<img src="/introducing-molerat/accerciser.png" style="width: 55%"/>
 
 <q>It's great that visually impaired people can now use TUIs!</q>
 
 Yup, and the agents can now operate TUIs as well! Here are some examples:
 
 <video controls muted width="100%">
-  <source src="/molerat-knife.mp4" type="video/mp4">
+  <source src="/introducing-molerat/molerat-knife.mp4" type="video/mp4">
 </video>
 
 <center>
@@ -199,7 +199,7 @@ Yup, and the agents can now operate TUIs as well! Here are some examples:
 <br>
 
 <video controls muted width="100%">
-  <source src="/molerat-bugstalker.mp4" type="video/mp4">
+  <source src="/introducing-molerat/molerat-bugstalker.mp4" type="video/mp4">
 </video>
 
 <center>
