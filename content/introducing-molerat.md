@@ -1,164 +1,310 @@
 +++
-title = "Molerat: Accessibility meets the terminal"
-date = 2026-11-20
+title = "Eyes closed, terminal awake."
+date = 2026-12-09
 
 [taxonomies]
 categories = ["Projects"]
 +++
 
-Making terminal applications more accessible for both humans and agents!
+Making terminal applications more accessible to humans and agents.
 
 <!-- more -->
 
-<!-- Intro: debugging talk / wanting an agent to operate a TUI while you watch -->
+<img class="glowing-border" src="/terminal-awake.png" width="80%"/>
 
-## Accessibility problem
+Recently I've covered how to debug Rust programs in big 2026[\*](https://blog.jetbrains.com/rust/2026/11/10/debugging-rust/).  
+Some of the immediate responses were in the lines of:
 
-<!-- Guidance: connect screen-reader users and agents; both need interface meaning. -->
+<q>"<i>You don't debug, Claude does it</i> 😂"</q>
 
-```text
-       terminal cells
-      /              \
- screen reader      AI agent
-       \              /
-       need semantics
-```
+That's fair, but doing so would take away the visual experience of debugging. I still find it useful to watch the program's state change as I step through it.
 
-```text
-roles · hierarchy · focus · selection · values · actions
-```
+Luckily, it's possible to combine both approaches now: let the agent operate the debugger, while you watch it in real-time:
 
-## Ratatui architecture problem
+<video controls muted width="100%">
+  <source src="/rustrover-mcp-debugger.mp4" type="video/mp4">
+</video>
 
-```text
- application state
+<center><sup>
+RustRover's MCP-powered debugger running automagically
+</sup></center>
+
+<q>So you just say "debug this" and it controls the debugger for you? That's pretty neat!</q>
+
+Yep, but you know what would be even cooler? <g>Doing the same thing in the terminal</g>.
+
+And no, I'm not talking about asking the agent to debug things and just give us an output.  
+I want the agent to operate the TUI (such as [BugStalker](https://github.com/godzie44/BugStalker)) and let us watch it real-time.
+
+That's the challenge we're taking on.
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); align-items: center; gap: 1rem; width: 100%; margin: 1.5rem 0;">
+  <div style="min-width: 0; padding: 0.75rem 1rem; border: 1px solid currentColor; border-radius: 8px; color: #fff;">
+    <p>The agents can use <span style="color: #e9d5ff; text-shadow: 0 0 5px #c084fc, 0 0 12px #a855f7;">CLIs</span> really well.</p>
+    <p>But the output is usually <i>not visible</i>.</p>
+    <p><span style="color: #e9d5ff; text-shadow: 0 0 5px #c084fc, 0 0 12px #a855f7;">TUIs</span> are more visually friendly than CLIs.</p>
+    <p>But the agents <i>can't use</i> them effectively.</p>
+  </div>
+  <pre style="min-width: 0; margin: 0; overflow-x: auto; font-size: 0.8em;"><code>        shared live session
+               │
+       ┌───────┴───────┐
+       │               │
+       ▼               ▼
+  human watches   agent operates
+  & intervenes      the TUI
+       │               │
+       └─── handoff ───┘</code></pre>
+</div>
+
+Let's start experimenting to achieve this!
+
+<img src="/lethimcook.gif" style="width: 25%"/>
+
+---
+
+## **Making the terminal cells & input visible to the agent**
+
+The terminal consists of a grid of cells like this:
+
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;">╔═══╦═══╦═══╦═══╦═══╦═══╦═══╗
+║ r ║ a ║ t ║ a ║ t ║ u ║ i ║
+╠═══╬═══╬═══╬═══╬═══╬═══╬═══╣
+║ i ║ s ║   ║ a ║ w ║ s ║ m ║
+╚═══╩═══╩═══╩═══╩═══╩═══╩═══╝</code></pre>
+
+Each one contains a character and some attributes, such as color and style.
+
+<q>How about we give all those cells to the agent and let it figure out what to do?</q>
+
+Yessir. In simpler words, we'll give the "screenshot" of the whole terminal to the agent.
+
+> I maintain the [Ratty](https://github.com/orhun/ratty) project, which is an experimental terminal emulator that will be our playground. 🧀
+
+So I went ahead and implemented the MCP-powered [agent control feature](https://github.com/orhun/ratty#agent-control) to Ratty.  
+As of today, it provides these three crucial functions to the agents:
+
+- `observe`: read visible terminal content, styles, cursor and input modes
+- `type_text`/`press`: send text and key presses
+- `set_shape`: choose a shape for the terminal
+
+<video controls muted width="100%">
+  <source src="/ratty-mcp-demo.mp4" type="video/mp4">
+</video>
+
+<center><sup>
+The agent is able to read the terminal content real-time and type in commands while we are watching.
+</sup></center>
+
+<q>So, success?</q>
+
+Unfortunately no. There is a big problem...
+
+1. Terminal cells show the UI's "appearance", but not its "meaning".
+2. They don't tell an agent what is going on or what actions are available.
+3. So the agent has to <i>guess</i>.
+
+As for a simple example, consider this TUI:
+
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;">┌──────── Ratatui recipe ───────┐
+│ > Chop the vegetables         │
+│   Add the Ratatui             │
+│   Cook until render           │
+└───────────────────────────────┘</code></pre>
+
+Agent be like: <i>"I see three tasks. Is `>` a selection, a cursor or a tiny spaceship?"</i>
+
+So, we need a better approach.
+
+---
+
+## **Adding semantic information to the terminal**
+
+Basically, we need to understand the terminal without "seeing it".  
+This is actually the same problem that <g>screen-reader users</g> face!
+
+<q>How do we solve this accessibility problem in the terminal nowadays? Maybe that could give us a direction.</q>
+
+Uh... that's a bit complicated. See this [Ratatui discussion about accessibility](https://github.com/ratatui/ratatui/discussions/2190), which points to the same gap in TUIs: the terminal exposes a grid of cells, but not a tree describing the controls, roles or their state.
+
+But the same discussion gives us a hint: [`AccessKit`](https://github.com/AccessKit/accesskit)! 🧰  
+A library for building accessible applications which provides a "semantic tree".  
+A semantic tree looks like this in principle:
+
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;">Name                  Role       Children
+▾ Recipe               window     1
+  ▾ Steps              list       3
+    Chop veg           list item  0
+    Add Ratatui        list item  0
+    Cook               list item  0</code></pre>
+
+<q>How about we integrate AccessKit into Ratatui so that TUI applications can expose their semantic tree to the agent?</q>
+
+Good thinking, however there is an architectural limitation: Ratatui is an [immediate mode](https://ratatui.rs/concepts/rendering/#what-is-immediate-mode-rendering) library, which means the widget tree is not preserved in the terminal cells:
+
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;"> application state
         │
         ▼
  render widgets
-        │
+        ├ ─ ─ ─ ─► <i>widget semantics are lost here</i>
         ▼
   Buffer<Cell>
         │
         ▼
-     terminal
-```
+     terminal</code></pre>
 
-<!-- Guidance: meaning is lost by the time the UI becomes terminal cells. -->
+So it makes sense to introduce a **new** semantic layer for Ratatui!
 
-## Molerat
+---
 
-<!-- Guidance: semantic layer for Ratatui; one app state, regular rendering plus published UI. -->
+## **Introducing <span style="color: #E8AAA4;">molerat</span>**
 
-```text
-                  application state
+<img src="https://raw.githubusercontent.com/orhun/molerat/refs/heads/main/assets/molerat-logo.png" style="width: 20%"/>
+
+[**molerat**](https://github.com/orhun/molerat) is a semantic layer for Rust UI applications, built on AccessKit.
+
+- It provides a semantic tree to **screen readers** (via [AT-SPI](https://github.com/orhun/molerat#screen-readers)) and **agents** (via [MCP](https://github.com/orhun/molerat#agents)).
+- It maps the common UI widgets to semantic roles, states and actions.
+- It is not tied to Ratatui, though Ratatui is used by the examples.
+
+Here is the demo:
+
+<video controls muted width="100%">
+  <source src="/molerat-demo.mp4" type="video/mp4">
+</video>
+
+<center><sup>
+Molerat exposes the TUI's semantic tree to a screen reader and an agent at the same time!
+</sup></center>
+
+And here is how the screen reader sees the TUI:
+
+<img src="/accerciser.png" style="width: 55%"/>
+
+<q>It's great that visually impaired people can now use TUIs!</q>
+
+Yup, and the agents can now operate TUIs as well! Here are some examples:
+
+<video controls muted width="100%">
+  <source src="/molerat-knife.mp4" type="video/mp4">
+</video>
+
+<center>
+<a href="https://github.com/bl4ckr0ss3/knife">knife</a> (a reverse-engineering TUI) <strong>solving a crackme challenge</strong>.
+</center>
+
+<br>
+
+<video controls muted width="100%">
+  <source src="/molerat-bugstalker.mp4" type="video/mp4">
+</video>
+
+<center>
+<a href="https://github.com/godzie44/BugStalker">BugStalker</a> (a Rust debugger) <strong>debugging an application</strong>.
+</center>
+
+And with that, we have reproduced the same debugging workflow described in the [original blog post](https://blog.jetbrains.com/rust/2026/11/10/debugging-rust/), but this time in the terminal!
+
+<q>Is molerat limited to the terminal applications?</q>
+
+Not at all! It is just an additional communication layer for agents and screen readers.  
+This is what the architecture diagram looks like if we use it with Ratatui, for example:
+
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;">                  application state
                          │
-             ┌───────────┴───────────┐
-             ▼                       ▼
-      Ratatui renderer        Molerat publisher
-             │                       │
-             ▼                       ▼
-       terminal cells           semantic tree
-                                     │
-                           ┌─────────┴─────────┐
-                           ▼                   ▼
-                         AT-SPI               MCP
-                           │                   │
-                           ▼                   ▼
-                     screen reader           agent
-```
+            ┌────────────┴────────────┐
+            │                         │
+            ▼                         ▼
+     Ratatui renderer          <span style="color: #E8AAA4;">Molerat publisher</span>
+            │                         │
+            ▼                         ▼
+      terminal cells            AccessKit tree
+            │                         │
+            ▼                  ┌──────┴──────┐
+          human                ▼             ▼
+                            AT-SPI           MCP
+                               │              │
+                               ▼              ▼
+                         screen reader      agent</code></pre>
 
-### AccessKit
+As you can see, it's just a new layer which _publishes_ the semantic tree, so it can be integrated with any type of application, not just TUIs!
 
-<!-- Guidance: semantic tree, platform adapter, AT-SPI / Orca. -->
+<q>How do we integrate molerat then?</q>
 
-```text
- AccessKit tree
-       │
-       ▼
- accesskit_unix
-       │
-       ▼
-     AT-SPI ─────> Orca / Accerciser
-       │
-       └── action request ──> Message ──> app.update
-```
-
-### MCP
-
-<!-- Guidance: stdio bridge plus local IPC; semantic inspection and named actions. -->
-
-```text
- MCP client
-     │
-     │ stdio
-     ▼
- molerat-mcp
-     │
-     │ private local IPC
-     ▼
- Molerat-enabled TUI
-```
+The most crucial part is to describe your UI's semantic tree:
 
 ```rust
-enum Message {
-    Select(TaskId),
-    SetSearch(String),
-    Save,
-}
-
+// for agents
 let mut molerat = Molerat::<Message>::new_mcp("Rat")?;
 
-molerat.publish(|ui| {
-    ui.list_box("tasks", "Tasks", |ui| {
-        for task in &app.tasks {
-            let id = task.id;
-            ui.list_box_option(id.to_string(), task.title.as_str())
-                .selected(Some(id) == app.selected)
-                .focused(Some(id) == app.selected)
-                .on_click(move || Message::Select(id));
-        }
-    });
-});
+// for screen readers
+let mut molerat = Molerat::<Message>::new_atspi("Rat");
 
+// publish the semantic tree
+molerat.publish(|ui| {
+    ui.list_box("steps", "Ratatouille steps", |ui| {
+        ui.list_box_option("chop", "Chop vegetables").selected(true);
+        ui.list_box_option("cook", "Cook until render");
+    });
+    ui.paragraph("instructions", "Chop the vegetables.");
+    ui.progress("progress", "Cooking progress", 1.0, 0.0, 3.0);
+});
+```
+
+Here is how some Ratatui widgets translate into molerat semantic components:
+
+| **Ratatui**                                                                                                                                                                           | **<span style="color: #E8AAA4;">molerat</span>**                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [List](https://docs.rs/ratatui/latest/ratatui/widgets/struct.List.html)                                                                                                               | [`list_box`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list_box) and [`list_box_option`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list_box_option)                                                                                                                                                                                                  |
+| [Paragraph](https://docs.rs/ratatui/latest/ratatui/widgets/struct.Paragraph.html)                                                                                                     | [`paragraph`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.paragraph)                                                                                                                                                                                                                                                                                                      |
+| [Gauge](https://docs.rs/ratatui/latest/ratatui/widgets/struct.Gauge.html)                                                                                                             | [`progress`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.progress)                                                                                                                                                                                                                                                                                                        |
+| [Table](https://docs.rs/ratatui/latest/ratatui/widgets/struct.Table.html)                                                                                                             | [`table`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.table), [`row`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.row), and [`cell`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.cell)                                                                                                                                                  |
+| [Block](https://docs.rs/ratatui/latest/ratatui/widgets/struct.Block.html)                                                                                                             | [`group`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.group)                                                                                                                                                                                                                                                                                                              |
+| Custom widgets (e.g. [Canvas](https://docs.rs/ratatui/latest/ratatui/widgets/canvas/struct.Canvas.html) or [Chart](https://docs.rs/ratatui/latest/ratatui/widgets/struct.Chart.html)) | Describe meaningful content with [`group`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.group), [`text`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.text) or [`list`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.list) & expose available actions with [`button`](https://docs.rs/molerat/latest/molerat/struct.Ui.html#method.button) |
+
+<q>So that's for the visual part. How about the agent or screen reader actions?</q>
+
+Good question! The actions are described in the semantic tree as well. For example, a button can be described like this:
+
+```rust
+ui.button("save", "Save")
+    .on_click(|| Message::Save);
+```
+
+And then they need to be handled in the application code:
+
+```rust
 for message in molerat.messages() {
-    app.update(message);
+    match message {
+        Message::Save => { /* update app state */ }
+    }
 }
 ```
 
-<video controls muted width="100%">
-  <source src="/debugging-bugstalker-mcp.mp4" type="video/mp4">
-</video>
+Eventually, this creates a feedback loop:
 
-<video controls muted width="100%">
-  <source src="/crackme-knife-mcp.mp4" type="video/mp4">
-</video>
+<pre style="display: table; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.5rem 0; padding: 0.5rem 1rem;">
+<code style="display: block; margin: 0;"> observe ─&gt; choose action ─&gt; app updates ─&gt; republish
+    ▲                                            │
+    └────────────────────────────────────────────┘</code></pre>
 
-https://crackmes.one/crackme/6ab2c094c2d73ca6ae44d7f6
+And that's it!
 
-https://www.joshka.net/betamax/testing/visual-development/
+The agent/screen reader can now operate the TUI, while the human watches/hears it in real-time.
 
-Send PR to Knife and BugStalker
-Propose to Codex
-Mention Ratty
+---
 
-## Another approach
+## **Closing**
 
-<!-- Guidance: Ratty MCP controls the terminal; contrast with Molerat's opt-in semantic interface. -->
+This is still a new area, and there's plenty to explore!
 
-```text
-        agent
-          │ MCP
-          ▼
-       Ratty ──────> terminal I/O ──────> any TUI
-```
+Glad that rats are leading the way.
 
-```text
-        agent
-          │ MCP
-          ▼
-      Molerat ────> semantic actions ───> opted-in TUI
-```
-
-## Closing
-
-<!-- Guidance: current status, limitations, invitation to try/contribute. -->
+<div style="display: flex; align-items: center; gap: 0.75rem;">
+  <img src="https://raw.githubusercontent.com/orhun/molerat/refs/heads/main/assets/molerat-logo.png" style="width: 10%; "/>
+  <a href="https://github.com/orhun/molerat" target="_blank" rel="noopener noreferrer" style="color: #E8AAA4;"><b>molerat</b> on GitHub</a>
+</div>
