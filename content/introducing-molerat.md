@@ -45,15 +45,13 @@ That's the challenge we're taking on.
     <p><span style="color: #e9d5ff; text-shadow: 0 0 5px #c084fc, 0 0 12px #a855f7;">TUIs</span> are more visually friendly than CLIs.</p>
     <p>But the agents <i>can't use</i> them effectively.</p>
   </div>
-  <pre style="min-width: 0; margin: 0; overflow-x: auto; font-size: 0.8em;"><code>        shared live session
-               │
-       ┌───────┴───────┐
-       │               │
-       ▼               ▼
-  human watches   agent operates
-  & intervenes      the TUI
-       │               │
-       └─── handoff ───┘</code></pre>
+  <div role="img" aria-label="A human watches and can intervene while an agent operates the TUI in a shared live session, with handoff between them." style="min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; text-align: center;">
+    <div style="grid-column: 1 / -1; font-weight: bold;">shared live session</div>
+    <div style="grid-column: 1 / -1; line-height: 1;">↙　↘</div>
+    <div style="min-width: 0; padding: 0.5rem; border: 1px solid currentColor; border-radius: 8px;">human watches<br>&amp; intervenes</div>
+    <div style="min-width: 0; padding: 0.5rem; border: 1px solid currentColor; border-radius: 8px;">agent operates<br>the TUI</div>
+    <div style="grid-column: 1 / -1;">↖ <strong>handoff</strong> ↗</div>
+  </div>
 </div>
 
 Let's start experimenting to achieve this!
